@@ -1,26 +1,15 @@
 # Project record
 
-## Objective
+## Purpose
 
-Extra health and info contributors for Spring Boot Actuator covering HTTP dependencies, build version and pending Flyway migrations
+Three checks that many services write by hand: the health of the HTTP services they call, the build
+that is running, and the migrations that are not applied.
 
 ## Scope
 
-- In scope: the public API documented in [README.md](../README.md), documented and tested.
-- Out of scope: anything that needs dependencies or I/O without an accepted ADR.
+In scope: the auto-configuration, the three contributors and their properties.
+Out of scope: new endpoints, metrics, Liquibase and reactive applications.
 
-## Timeline
+## Status
 
-| Date | Event |
-|---|---|
-| 2026 | Repository created from the factory utility template. |
-
-## Effort metrics
-
-Measured values only; a value that has not been measured stays "pending measurement".
-
-| Metric | Value |
-|---|---|
-| Tokens (input / output) | pending measurement |
-| Hours (human) | pending measurement |
-| Cost (USD) | pending measurement |
+Version 0.1.0. Not published to a package registry.

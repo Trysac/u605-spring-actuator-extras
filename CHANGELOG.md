@@ -9,4 +9,5 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- Added extra Actuator contributors: dependency health (HTTP checks with caching), build info (version/commit/time), and migration health (Flyway pending count).
 - Initial project structure from the factory utility template.
