@@ -1,31 +1,43 @@
 # Architecture
 
-## Purpose
+The library is one Spring Boot auto-configuration and the contributors it registers. It adds no
+endpoint and starts no thread of its own.
 
-`io.github.trysac:spring-actuator-extras` is a small, dependency-free Java library: Extra health and info contributors for Spring Boot Actuator covering HTTP dependencies, build version and pending Flyway migrations
+## Classes
 
-## Shape
+| Class | Role |
+|---|---|
+| `ExtraActuatorAutoConfiguration` | Registers each contributor when its property is set |
+| `DependencyProperties` | Reads and validates `extras.dependencies.*` |
+| `DependencyHealthIndicator` | Checks one URL and caches the result |
+| `DependencyHttpClient` | The request behind a check; replace it with your own bean |
+| `DefaultDependencyHttpClient` | The default client, on the JDK `HttpClient` |
+| `HealthResponse` | A status, or the reason there is none |
+| `BuildInfoContributor` | Adds `build` to the info endpoint |
+| `MigrationHealthIndicator` | Counts pending Flyway migrations |
 
-```text
-caller code --> package io.github.trysac.spring_actuator_extras (src/main/java)
-                    |
-                    +-- final classes with static, pure functions; no I/O, no global mutable state
-                    +-- package-private helpers (optional)
-```
+## When each contributor is registered
 
-- **Public API**: every `public` class and member of the package. Package-private classes may
-  change without a major version.
-- **Errors**: invalid input throws an `IllegalArgumentException` subclass of the library (such as
-  `BlankInputException`) documented with `@throws`; null arguments throw `NullPointerException`.
-  The library never prints or exits.
-- **Side effects**: none. If a feature needs I/O, accept an `InputStream`, a `Reader` or a small
-  interface instead of opening resources, and record the choice in an ADR.
+- `dependencies`: at least one `extras.dependencies.<name>` property exists.
+- `build`: `extras.build-info.enabled` is `true`.
+- `migrations`: `extras.migrations.enabled` is `true`, Flyway is on the class path and there is one
+  `Flyway` bean, or a primary one.
 
-## Quality contract
-
-`scripts/Check.java` is the single definition of the gates; `fabrica.json` tells the factory and CI
-how to run it. See [TESTING.md](TESTING.md).
+Spring Boot finds the auto-configuration through
+`META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports`.
 
 ## Decisions
 
-Architecture decisions are recorded in [decisions/](decisions/) as numbered ADRs.
+- **Properties are read from the environment, not from a `@ConfigurationProperties` bean.** The
+  dependency names sit beside `cache` under one prefix, so the names are found first and each one is
+  bound alone. A wrong value stops the start, and the message names the dependency without its URL.
+- **One lock per dependency.** Calls that arrive together make one request and share its result. A
+  slow service delays its own entry only by its timeout.
+- **The cache starts when the check ends**, so a slow answer is not already old when it is stored.
+  An interrupted check is not stored.
+- **An optional dependency that fails stays `UP`** with the detail `degraded`. Spring Boot derives
+  the overall health from the statuses, so a separate status would need a change in the application.
+- **Redirects are not followed.** A health address that redirects elsewhere would hide which service
+  answered, and could send the check to another host.
+- **The build contributor adds to an existing `build` entry** instead of replacing it, because Spring
+  Boot has a contributor that uses the same key.
