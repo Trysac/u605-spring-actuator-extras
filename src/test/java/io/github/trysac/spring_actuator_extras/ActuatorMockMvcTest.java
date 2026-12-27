@@ -27,6 +27,7 @@ import org.springframework.test.web.servlet.MockMvc;
       "spring.datasource.url=jdbc:h2:mem:endpoints;DB_CLOSE_DELAY=-1",
       "management.endpoints.web.exposure.include=health,info",
       "management.endpoint.health.show-details=always",
+      "management.health.diskspace.enabled=false",
       "extras.build-info.enabled=true",
       "extras.migrations.enabled=true"
     })
